@@ -34,6 +34,7 @@ public:
     AudioShaderStage **gravityFBOStages = NULL;
 
     unsigned int audioLTexture = 0, audioRTexture = 0;
+    bool shadersCompiled = false;
 
     void createAudioTextures();
 

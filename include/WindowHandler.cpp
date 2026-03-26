@@ -93,6 +93,7 @@ gboolean ShaderWindowHandler::render(GtkGLArea *area, GdkGLContext *context, gpo
 {
     ShaderProgram *shaderProgram = (ShaderProgram *)data;
 
+    // Load audio shaders on first frame if needed
     if (shaderProgram->ticks == 0 && shaderProgram->renderAudio &&
         !shaderProgram->audioLoaded)
         shaderProgram->loadAudioShaders();

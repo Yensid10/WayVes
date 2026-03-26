@@ -24,8 +24,8 @@ void init()
     bar.mergeLeftBar = 1;
     bar.mergeRightBar = 1;
     circle.center = vec2(r_resolution.x / 2., r_resolution.y / 2. - 5050);
-    circle.angleOffset = -12.;
-    circle.maxAngle = 24.1;
+    circle.angleOffset = -27.;
+    circle.maxAngle = 54.;
     circle.restrictCircleAngle = 1;
 }
 

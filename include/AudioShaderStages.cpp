@@ -21,6 +21,10 @@ AudioShaderStage::AudioShaderStage(bool applyFFT)
 
 void AudioShaderStage::bindAudio(int offset, int size, char *errorContext)
 {
+    // Skip if shaders not compiled yet or invalid size
+    if (fragmentShader == NULL || size == 0)
+        return;
+
     unsigned int *outputTexture = 0;
     outputTexture = offset == 1 ? &fragmentShader->outputTexture : &outputLTexture;
 
@@ -90,8 +94,12 @@ GLuint AudioShaderStages::create1DTexture()
 
 void AudioShaderStages::createAudioTextures()
 {
-    audioLTexture = create1DTexture();
-    audioRTexture = create1DTexture();
+    // Only create textures if they don't already exist
+    // This prevents race conditions when multiple shaders share the same AudioShaderStages
+    if (audioLTexture == 0)
+        audioLTexture = create1DTexture();
+    if (audioRTexture == 0)
+        audioRTexture = create1DTexture();
 }
 
 void AudioShaderStages::reduceRangeForFullSpectrum(float *samples, float *out_data, unsigned int n_samples, float sample_rate)

@@ -313,71 +313,74 @@ void ShaderProgram::applyAudioTransformations()
 
 void ShaderProgram::loadAudioShaders()
 {
-
     audioShaderStages->createAudioTextures();
 
-    ShaderFiles *file = &files->passShaderFile;
-    while (file != NULL)
+    // Only compile audio stage shaders once per AudioShaderStages instance
+    // This prevents race conditions when multiple shaders share the same AudioShaderStages
+    if (!audioShaderStages->shadersCompiled)
     {
-        audioShaderStages->passStage
-            ->compile("", files->passShaderFile.fileContent);
-        file = file->next;
-    }
+        ShaderFiles *file = &files->passShaderFile;
+        while (file != NULL)
+        {
+            audioShaderStages->passStage
+                ->compile("", files->passShaderFile.fileContent);
+            file = file->next;
+        }
 
-    file = &files->smoothShaderFile;
-    while (file != NULL)
-    {
+        file = &files->smoothShaderFile;
+        while (file != NULL)
+        {
+            audioShaderStages->smoothStage->compile("", files->smoothShaderFile.fileContent);
 
-        audioShaderStages->smoothStage->compile("", files->smoothShaderFile.fileContent);
+            glUseProgram(audioShaderStages->smoothStage->glProgram);
 
-        glUseProgram(audioShaderStages->smoothStage->glProgram);
+            int uniformLoc = audioShaderStages->smoothStage->uniformLocations["smooth_factor"];
+            glUniform1f(uniformLoc, shaderProps->audioOverrides->smoothSettings->smoothFactor);
 
-        int uniformLoc = audioShaderStages->smoothStage->uniformLocations["smooth_factor"];
-        glUniform1f(uniformLoc, shaderProps->audioOverrides->smoothSettings->smoothFactor);
+            uniformLoc = audioShaderStages->smoothStage->uniformLocations["sample_hybrid_weight"];
+            glUniform1f(uniformLoc, shaderProps->audioOverrides->smoothSettings->sampleHybridWeight);
 
-        uniformLoc = audioShaderStages->smoothStage->uniformLocations["sample_hybrid_weight"];
-        glUniform1f(uniformLoc, shaderProps->audioOverrides->smoothSettings->sampleHybridWeight);
+            uniformLoc = audioShaderStages->smoothStage->uniformLocations["sample_scale"];
+            glUniform1f(uniformLoc, shaderProps->audioOverrides->smoothSettings->sampleScale);
 
-        uniformLoc = audioShaderStages->smoothStage->uniformLocations["sample_scale"];
-        glUniform1f(uniformLoc, shaderProps->audioOverrides->smoothSettings->sampleScale);
+            uniformLoc = audioShaderStages->smoothStage->uniformLocations["sample_range"];
+            glUniform1f(uniformLoc, shaderProps->audioOverrides->smoothSettings->sampleRange);
 
-        uniformLoc = audioShaderStages->smoothStage->uniformLocations["sample_range"];
-        glUniform1f(uniformLoc, shaderProps->audioOverrides->smoothSettings->sampleRange);
+            uniformLoc = audioShaderStages->smoothStage->uniformLocations["sample_mode"];
+            glUniform1i(uniformLoc, shaderProps->audioOverrides->smoothSettings->sampleMode);
 
-        uniformLoc = audioShaderStages->smoothStage->uniformLocations["sample_mode"];
-        glUniform1i(uniformLoc, shaderProps->audioOverrides->smoothSettings->sampleMode);
+            glUseProgram(0);
 
-        glUseProgram(0);
+            file = file->next;
+        }
 
-        file = file->next;
-    }
+        file = &files->gravityShaderFile;
+        while (file != NULL)
+        {
+            audioShaderStages->gravityStage->compile("", files->gravityShaderFile.fileContent);
 
-    file = &files->gravityShaderFile;
-    while (file != NULL)
-    {
+            glUseProgram(audioShaderStages->gravityStage->glProgram);
 
-        audioShaderStages->gravityStage->compile("", files->gravityShaderFile.fileContent);
+            int uniformLoc = audioShaderStages->gravityStage->uniformLocations["diff"];
+            glUniform1f(uniformLoc, (float)((shaderProps->audioOverrides->gravitySettings->gravityStep) / fps));
+            glUseProgram(0);
 
-        glUseProgram(audioShaderStages->gravityStage->glProgram);
+            file = file->next;
+        }
 
-        int uniformLoc = audioShaderStages->gravityStage->uniformLocations["diff"];
-        glUniform1f(uniformLoc, (float)((shaderProps->audioOverrides->gravitySettings->gravityStep) / fps));
-        glUseProgram(0);
+        file = &files->averageShaderFile;
+        while (file != NULL)
+        {
+            audioShaderStages->averageStage->compile("", files->averageShaderFile.fileContent);
 
-        file = file->next;
-    }
+            glUseProgram(audioShaderStages->averageStage->glProgram);
+            int frameLoc = audioShaderStages->averageStage->uniformLocations["avgFrames"];
+            glUniform1i(frameLoc, shaderProps->audioOverrides->gravitySettings->averageFrames);
+            glUseProgram(0);
+            file = file->next;
+        }
 
-    file = &files->averageShaderFile;
-    while (file != NULL)
-    {
-
-        audioShaderStages->averageStage->compile("", files->averageShaderFile.fileContent);
-
-        glUseProgram(audioShaderStages->averageStage->glProgram);
-        int frameLoc = audioShaderStages->averageStage->uniformLocations["avgFrames"];
-        glUniform1i(frameLoc, shaderProps->audioOverrides->gravitySettings->averageFrames);
-        glUseProgram(0);
-        file = file->next;
+        audioShaderStages->shadersCompiled = true;
     }
 
     audioLoaded = true;

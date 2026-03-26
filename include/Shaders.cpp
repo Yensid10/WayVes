@@ -313,24 +313,30 @@ void FragmentShader::updateUniforms(int windowWidth, int windowHeight, int leftA
 
     uniformLocationsIterator = uniformLocations.find("audioR");
     if (uniformLocationsIterator != uniformLocations.end())
-
     {
-        glActiveTexture(GL_TEXTURE0 + 1);
-
-        glBindTexture(GL_TEXTURE_1D, rightAudio == 1 ? audioRTexture : audioLTexture);
-        glUniform1i(uniformLocationsIterator->second, 1);
-
-        glActiveTexture(GL_TEXTURE0);
+        unsigned int textureToUse = rightAudio == 1 ? audioRTexture : audioLTexture;
+        // Only bind if texture is valid (non-zero) to prevent rendering issues
+        if (textureToUse != 0)
+        {
+            glActiveTexture(GL_TEXTURE0 + 1);
+            glBindTexture(GL_TEXTURE_1D, textureToUse);
+            glUniform1i(uniformLocationsIterator->second, 1);
+            glActiveTexture(GL_TEXTURE0);
+        }
     }
 
     uniformLocationsIterator = uniformLocations.find("audioL");
     if (uniformLocationsIterator != uniformLocations.end())
     {
-        glActiveTexture(GL_TEXTURE0 + 2);
-        glBindTexture(GL_TEXTURE_1D, leftAudio == 0 ? audioLTexture : audioRTexture);
-        glUniform1i(uniformLocationsIterator->second, 2);
-
-        glActiveTexture(GL_TEXTURE0);
+        unsigned int textureToUse = leftAudio == 0 ? audioLTexture : audioRTexture;
+        // Only bind if texture is valid (non-zero) to prevent rendering issues
+        if (textureToUse != 0)
+        {
+            glActiveTexture(GL_TEXTURE0 + 2);
+            glBindTexture(GL_TEXTURE_1D, textureToUse);
+            glUniform1i(uniformLocationsIterator->second, 2);
+            glActiveTexture(GL_TEXTURE0);
+        }
     }
 
     if (uniformValues.size() == 0)
