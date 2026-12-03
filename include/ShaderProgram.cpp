@@ -222,6 +222,15 @@ void ShaderProgram::applyAudioTransformations()
 {
 
     pthread_mutex_lock(&pipeWireSetting->mutex);
+
+    // Startup race: until PipeWire delivers the first fragment, the sizes are 0 and the data
+    // pointers hold a single float. Rendering a frame then crashed in applyRangeSelection
+    // (unsigned n_samples - 1 wraps around). Skip until real audio has arrived.
+    if (pipeWireSetting->audioLSize < 4 || pipeWireSetting->audioRSize < 4)
+    {
+        pthread_mutex_unlock(&pipeWireSetting->mutex);
+        return;
+    }
     bool modified = pipeWireSetting->modified;
     if (modified)
         pipeWireSetting->modified = false;

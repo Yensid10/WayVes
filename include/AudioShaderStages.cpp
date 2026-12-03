@@ -114,6 +114,9 @@ void AudioShaderStages::reduceRangeForFullSpectrum(float *samples, float *out_da
 int *AudioShaderStages::applyRangeSelection(float *samples, float *out_data, unsigned int n_samples,
                                             float min_freq, float max_freq, float sample_rate)
 {
+    // n_samples is unsigned: below 4 the index maths below wraps around and writes out of bounds.
+    if (n_samples < 4)
+        return new int[2]{0, 0};
 
     float bin_width = 2 * sample_rate / (n_samples);
     int min_bin = (int)(min_freq / bin_width);
