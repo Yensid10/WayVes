@@ -13,6 +13,7 @@
 void YAMLConfig::initialisePipewireSettings(PipeWireHandler *currentPipewireSetting)
 {
     currentPipewireSetting->applyFFT = true;
+    currentPipewireSetting->floatTextures = false;
     currentPipewireSetting->audioFormat = (char *)"F32_LE";
     currentPipewireSetting->captureMic = false;
     currentPipewireSetting->targetObject = NULL;

@@ -351,7 +351,10 @@ void processZLayer(int zLayer, float zLayerDistance)
 
     modifySphericalDisplacement();
 
-    particle.size = int(max(0., particle.size + fractalField.affectSize * (xFBM3 + yFBM3 + zFBM3)));
+    // Guard: NaN/inf here would make the particle loops below unbounded (GPU hang). Cap the radius too.
+    float particleSizeF = float(particle.size) + fractalField.affectSize * (xFBM3 + yFBM3 + zFBM3);
+    if (isnan(particleSizeF) || isinf(particleSizeF)) particleSizeF = 0.;
+    particle.size = int(clamp(particleSizeF, 0., 32.));
     particle.opacityMultiplier = max(particle.opacityMultiplier + fractalField.affectOpacity * (xFBM3 + yFBM3 + zFBM3), 0.);
 
     for (int i = -particle.size; i <= particle.size; i++)
@@ -393,8 +396,13 @@ void main()
 
     particle.position.xy += step(baseForm.numParticles.xy, vec2(1)) * vec2(resolution.xy / 2.);
 
+    // Guard: with one z layer, spaces.z = round(zSize / 0) and converting that inf to int is
+    // undefined in GLSL. If a GPU turns it into 0 or a negative step this loop never ends -> GPU hang.
+    // A step of zSize keeps the single-layer behaviour; valid multi-layer steps are left unchanged.
+    float zStep = (spaces.z > 0 && float(spaces.z) <= baseForm.zSize) ? float(spaces.z) : max(baseForm.zSize, 1.);
+
     int currentZIndex = 0;
-    for (float i = 0; i < baseForm.zSize; i += spaces.z) {
+    for (float i = 0; i < baseForm.zSize; i += zStep) {
 
         if ((length(ivec3(mod(vec3(gl_FragCoord.xy, 0), spaces))) > 0))
             discard;

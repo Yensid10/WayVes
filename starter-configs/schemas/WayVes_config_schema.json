@@ -303,6 +303,11 @@
           "default": true,
           "description": "Whether to apply FFT to the captured Audio. Set False for Waveform Audio Output."
         },
+        "float-textures": {
+          "type": "boolean",
+          "default": false,
+          "description": "Upload FFT data as 32-bit float textures (GL_R32F). The default GL_R16 textures clamp values to 0..1, which clips loud bands."
+        },
         "sample-size": {
           "type": "integer",
           "description": "Represents the amount of audio samples that get captured at once. Consumed by PipeWire."

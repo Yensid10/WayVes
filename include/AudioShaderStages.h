@@ -11,8 +11,9 @@ class AudioShaderStage : public ShaderStage
 public:
     unsigned int outputLTexture = 0;
     bool applyFFT = true;
+    bool floatTextures = false;
 
-    AudioShaderStage(bool applyFFT);
+    AudioShaderStage(bool applyFFT, bool floatTextures = false);
 
     void compile(std::string vertexShaderSource, std::string fragmentShaderSource);
     void bindAudio(int offset, int size, char *errorContext);
@@ -26,6 +27,7 @@ public:
     int out_idx = 0, out_idx_l = 0;
     int numGravityFBOs = 5;
     bool applyFFT = true;
+    bool floatTextures = false;
 
     AudioShaderStage *smoothStage = NULL,
                      *gravityStage = NULL,
@@ -38,7 +40,7 @@ public:
 
     void createAudioTextures();
 
-    AudioShaderStages(int numGravityFBOs, bool applyFFT);
+    AudioShaderStages(int numGravityFBOs, bool applyFFT, bool floatTextures = false);
 
     int *applyRangeSelection(float *samples, float *out_data, unsigned int n_samples,
                              float min_freq, float max_freq, float sample_rate);

@@ -69,7 +69,7 @@ ShaderWindowHandler *ConfigsHandler::getShaderWindow(ShaderProps *currentShader,
     if (!(globalAudioOverridesMatchShaderAudioOverrides(globalYAMLAudioOverrides, currentShader->audioOverrides)))
     {
 
-        windowHandler = new ShaderWindowHandler(currentShader, currentYAMLAudio->pipewireSettings, new AudioShaderStages(currentShader->audioOverrides->gravitySettings->averageFrames, currentYAMLAudio->pipewireSettings->applyFFT), *isFirst, directoryPrefix, overridesMap);
+        windowHandler = new ShaderWindowHandler(currentShader, currentYAMLAudio->pipewireSettings, new AudioShaderStages(currentShader->audioOverrides->gravitySettings->averageFrames, currentYAMLAudio->pipewireSettings->applyFFT, currentYAMLAudio->pipewireSettings->floatTextures), *isFirst, directoryPrefix, overridesMap);
 
         windowHandler->shaderProgram.renderAudio = true;
     }
@@ -115,7 +115,7 @@ ConfigsHandler::ConfigsHandler(char *configFileName, std::string directoryPrefix
 
         currentYAMLAudio->pipewireSettings->audioName = currentYAMLAudio->audioName;
 
-        AudioShaderStages *audioShaderStages = new AudioShaderStages(currentYAMLAudio->audioOverrides->gravitySettings->averageFrames, currentYAMLAudio->pipewireSettings->applyFFT);
+        AudioShaderStages *audioShaderStages = new AudioShaderStages(currentYAMLAudio->audioOverrides->gravitySettings->averageFrames, currentYAMLAudio->pipewireSettings->applyFFT, currentYAMLAudio->pipewireSettings->floatTextures);
 
         bool isFirst = true;
 

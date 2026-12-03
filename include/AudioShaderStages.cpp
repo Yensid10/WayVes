@@ -14,9 +14,18 @@ void AudioShaderStage::compile(std::string vertexShaderSource, std::string fragm
     fragmentShader = new FragmentShader(fragmentShaderSource, args);
 }
 
-AudioShaderStage::AudioShaderStage(bool applyFFT)
+// GL_R16 clamps to 0..1; FFT magnitudes (log(mag + 1) / 3) can exceed 1, so streams can opt into float textures.
+static GLenum audioTextureFormat(bool applyFFT, bool floatTextures)
+{
+    if (floatTextures)
+        return GL_R32F;
+    return applyFFT ? GL_R16 : GL_R16_SNORM;
+}
+
+AudioShaderStage::AudioShaderStage(bool applyFFT, bool floatTextures)
 {
     this->applyFFT = applyFFT;
+    this->floatTextures = floatTextures;
 }
 
 void AudioShaderStage::bindAudio(int offset, int size, char *errorContext)
@@ -40,7 +49,7 @@ void AudioShaderStage::bindAudio(int offset, int size, char *errorContext)
         glTexParameteri(GL_TEXTURE_1D, GL_TEXTURE_MAG_FILTER, GL_NEAREST);
         glTexParameteri(GL_TEXTURE_1D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
 
-        glTexImage1D(GL_TEXTURE_1D, 0, applyFFT ? GL_R16 : GL_R16_SNORM, size, 0, GL_RED, GL_FLOAT, NULL);
+        glTexImage1D(GL_TEXTURE_1D, 0, audioTextureFormat(applyFFT, floatTextures), size, 0, GL_RED, GL_FLOAT, NULL);
 
         glBindFramebuffer(GL_FRAMEBUFFER, fragmentShader->frameBufferObject);
         glFramebufferTexture1D(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0,
@@ -62,19 +71,20 @@ void AudioShaderStage::bindAudio(int offset, int size, char *errorContext)
     }
 }
 
-AudioShaderStages::AudioShaderStages(int numGravityFBOs, bool applyFFT)
+AudioShaderStages::AudioShaderStages(int numGravityFBOs, bool applyFFT, bool floatTextures)
 {
     this->numGravityFBOs = numGravityFBOs;
     this->applyFFT = applyFFT;
+    this->floatTextures = floatTextures;
     this->gravityFBOStages = new AudioShaderStage *[numGravityFBOs];
-    smoothStage = new AudioShaderStage(applyFFT);
-    averageStage = new AudioShaderStage(applyFFT);
-    passStage = new AudioShaderStage(applyFFT);
-    gravityStage = new AudioShaderStage(applyFFT);
+    smoothStage = new AudioShaderStage(applyFFT, floatTextures);
+    averageStage = new AudioShaderStage(applyFFT, floatTextures);
+    passStage = new AudioShaderStage(applyFFT, floatTextures);
+    gravityStage = new AudioShaderStage(applyFFT, floatTextures);
 
     for (int i = 0; i < numGravityFBOs; i++)
     {
-        gravityFBOStages[i] = new AudioShaderStage(applyFFT);
+        gravityFBOStages[i] = new AudioShaderStage(applyFFT, floatTextures);
         gravityFBOStages[i]->fragmentShader = new FragmentShader();
     }
 }
@@ -114,6 +124,9 @@ void AudioShaderStages::reduceRangeForFullSpectrum(float *samples, float *out_da
 int *AudioShaderStages::applyRangeSelection(float *samples, float *out_data, unsigned int n_samples,
                                             float min_freq, float max_freq, float sample_rate)
 {
+    // n_samples is unsigned: below 4 the index maths below wraps around and writes out of bounds.
+    if (n_samples < 4)
+        return new int[2]{0, 0};
 
     float bin_width = 2 * sample_rate / (n_samples);
     int min_bin = (int)(min_freq / bin_width);
@@ -302,10 +315,10 @@ void AudioShaderStages::updateAudioTextures(int lOffset, size_t lSize, float *lD
 {
 
     glBindTexture(GL_TEXTURE_1D, audioLTexture);
-    glTexImage1D(GL_TEXTURE_1D, 0, applyFFT ? GL_R16 : GL_R16_SNORM, lSize, 0, GL_RED, GL_FLOAT, lData + lOffset);
+    glTexImage1D(GL_TEXTURE_1D, 0, audioTextureFormat(applyFFT, floatTextures), lSize, 0, GL_RED, GL_FLOAT, lData + lOffset);
     glBindTexture(GL_TEXTURE_1D, 0);
 
     glBindTexture(GL_TEXTURE_1D, audioRTexture);
-    glTexImage1D(GL_TEXTURE_1D, 0, applyFFT ? GL_R16 : GL_R16_SNORM, rSize, 0, GL_RED, GL_FLOAT, rData + rOffset);
+    glTexImage1D(GL_TEXTURE_1D, 0, audioTextureFormat(applyFFT, floatTextures), rSize, 0, GL_RED, GL_FLOAT, rData + rOffset);
     glBindTexture(GL_TEXTURE_1D, 0);
 }

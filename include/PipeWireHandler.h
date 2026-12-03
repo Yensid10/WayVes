@@ -48,6 +48,8 @@ public:
     int channels, sampleSize, fragmentSize;
     float fftScale, fftCutOff;
     bool captureMic, applyFFT, modified;
+    // Upload FFT data as 32-bit float textures instead of GL_R16 (which clamps values to 0..1)
+    bool floatTextures = false;
     unsigned int audioLSize = 0, audioRSize = 0, sampleRate;
     float *audioLData = new float, *audioRData = new float;
 

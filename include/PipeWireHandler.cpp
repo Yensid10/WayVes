@@ -302,7 +302,7 @@ void *PipeWireHandler::runAudio(PipeWireHandler *pipeWireHandler)
 
 void PipeWireHandler::createPipeWireThread()
 {
-  audioBuffer = new float[sampleSize / 2]();
+  audioBuffer = new float[sampleSize / 2 + 2](); // +2: the fill loop uses <= sampleSize / 2 and the stereo path reads [i + 1]
 
   br = new float[sampleSize * 4]();
   bl = new float[sampleSize * 4]();
