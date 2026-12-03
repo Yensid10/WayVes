@@ -375,6 +375,8 @@ static const cyaml_schema_field_t pipewire_settings_fields_schema[] = {
 
     CYAML_FIELD(BOOL, "apply-fft", CYAML_FLAG_OPTIONAL,
                 PipeWireHandler, applyFFT, {.missing = true}),
+    CYAML_FIELD(BOOL, "float-textures", CYAML_FLAG_OPTIONAL,
+                PipeWireHandler, floatTextures, {.missing = false}),
     CYAML_FIELD_STRING_PTR(
         "audio-format", CYAML_FLAG_OPTIONAL | CYAML_FLAG_POINTER,
         PipeWireHandler, audioFormat, 0, CYAML_UNLIMITED),

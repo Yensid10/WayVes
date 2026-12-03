@@ -1,0 +1,36 @@
+# yaml-language-server: $schema=./schemas/WayVes_config_schema.json
+# Monstercat-style spectrum (2013-2017 YouTube visualiser look). See monstercat.glsl for the tuning knobs.
+# Its own stream: 32 kHz so the spectrum reaches 16 kHz, larger FFT for tighter bass bins, no FFT tilt
+# (monstercat.glsl does its own level shaping), and float-textures so loud bands aren't clipped at 1.0.
+# Keep sample-rate in sync with MC_SAMPLE_RATE in monstercat.glsl.
+audios:
+  - name: monstercat
+    pipewire-settings:
+      sample-rate: 32000
+      channels: 2
+      sample-size: 2048
+      fragment-size: 8192
+      capture-mic: false
+      audio-format: F32_LE
+      fft-scale: 0
+      fft-cutOff: 0
+      float-textures: true
+
+    shaders:
+      - name: linear
+        config-file: monstercat.glsl
+        class-name: monstercat
+        margin-right: 100
+        margin-top: 200
+        anchor-right: true
+        anchor-top: true
+        layer: Top
+        window-width: 600
+        window-height: 200
+        audio-overrides:
+          # WayVes' smoothing pass log-warps the spectrum; monstercat.glsl does its own log
+          # mapping + monstercat smoothing, so it needs the plain FFT
+          smooth-audio: false
+          gravity-settings:
+            gravity-step: 4.0
+            average-frames: 2
